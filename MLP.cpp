@@ -19,3 +19,8 @@ Tensor<double> MLP::forward(const Tensor<double>& input){
     }
     return output;
 }
+
+////person 3
+const std::vector<std::unique_ptr<Layer>>& MLP::getLayers() const{
+    return layers;
+}

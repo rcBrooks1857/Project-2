@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include "Linear.h"
+#include <stdexcept>
 
 Linear::Linear(std::size_t inputSize, std::size_t outputSize)
                 : weights({inputSize, outputSize}), bias({outputSize}){
@@ -23,3 +24,28 @@ Tensor<double> Linear::forward(const Tensor<double>& input){
 
     return output;
 }
+
+
+///////Person 3
+const Tensor<double>& Linear::getWeights() const{
+    return weights;
+}
+
+const Tensor<double>& Linear::getBias() const{
+    return bias;
+}
+
+void Linear::setWeights(const Tensor<double>& newWeights){
+    if (newWeights.shape() != weights.shape()){
+        throw std::invalid_argument("Incompatible weight shape");
+    }
+
+    weights = newWeights;
+}
+void Linear::setBias(const Tensor<double>& newBias){
+    if (newBias.shape() != bias.shape()){
+        throw std::invalid_argument("Incompatible bias shape");
+    }
+    bias = newBias;
+}
+

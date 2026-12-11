@@ -14,5 +14,12 @@ class Linear: public Layer{
         Tensor<double> forward(
                 const Tensor<double>& input) override;
 
+            /////Person 3
+        const Tensor<double>& getWeights() const;
+        const Tensor<double>& getBias() const; //parameter getters
+
+        void setWeights(const Tensor<double>& newWeights);
+        void setBias(const Tensor<double>& newBias); //parameter setters
+        
 };
 #endif
