@@ -47,8 +47,8 @@ void testPerson1Tensor() {
 
 void testModelIO(){ ///person 3
 
-    // Construct the original model
-    MLP original;
+    
+    MLP original; // Construct the original model
 
     original.addLayer(
         std::unique_ptr<Layer>(new Linear(3, 4)));
@@ -59,8 +59,8 @@ void testModelIO(){ ///person 3
     original.addLayer(
         std::unique_ptr<Layer>(new Linear(4, 2)));
 
-    // Create a sample input
-    Tensor<double> input({2, 3});
+    
+    Tensor<double> input({2, 3}); // Create a sample input
 
     input.at({0, 0}) = 1.0;
     input.at({0, 1}) = 2.0;
@@ -70,8 +70,8 @@ void testModelIO(){ ///person 3
     input.at({1, 1}) = 5.0;
     input.at({1, 2}) = 6.0;
 
-    // Collect original model parameters
-    auto parameters = collectParameters(original);
+    
+    auto parameters = collectParameters(original);// Collect original parameters
 
     assert(parameters.size() == 4);
 
@@ -80,23 +80,22 @@ void testModelIO(){ ///person 3
     assert(parameters.count("layer2.weight") == 1);
     assert(parameters.count("layer2.bias") == 1);
 
-    // Set known parameters for a deterministic test
-    parameters.at("layer0.weight").at({0, 0}) = 0.12345678901234567;
+    
+    parameters.at("layer0.weight").at({0, 0}) = 0.12345678901234567; // Set known parameters for test
 
     assignParameters(original, parameters);
 
-    // Run original model
-    Tensor<double> originalOutput = original.forward(input);
+    
+    Tensor<double> originalOutput = original.forward(input); // Run original
 
-    // Save and reload parameters
-    saveParameters(parameters, "test_model.txt");
+
+    saveParameters(parameters, "test_model.txt"); // Save and reload
 
     auto loadedParameters = loadParameters("test_model.txt");
 
     assert(parameters.size() == loadedParameters.size());
 
-    // Verify every saved parameter
-    for (const auto& parameter : parameters){
+    for (const auto& parameter : parameters){ // Verify every saved parameter
 
         assert(loadedParameters.count(parameter.first) == 1);
 
@@ -114,8 +113,8 @@ void testModelIO(){ ///person 3
         }
     }
 
-    // Construct another model with the same architecture
-    MLP loaded;
+    MLP loaded;     // Construct another model with the same architecture
+
 
     loaded.addLayer(
         std::unique_ptr<Layer>(new Linear(3, 4)));
@@ -128,8 +127,7 @@ void testModelIO(){ ///person 3
 
     assignParameters(loaded, loadedParameters);
 
-    // Compare model outputs
-    Tensor<double> loadedOutput = loaded.forward(input);
+    Tensor<double> loadedOutput = loaded.forward(input);     // Compare model outputs
 
     assert(originalOutput.shape() == loadedOutput.shape());
 
@@ -154,8 +152,7 @@ void testModelIOErrors(){ ///person 3
 
     auto parameters = collectParameters(model);
 
-    // Test missing parameters
-    auto missing = parameters;
+    auto missing = parameters;    // Test missing parameters
     missing.erase("layer0.bias");
 
     bool caughtError = false;
@@ -169,8 +166,7 @@ void testModelIOErrors(){ ///person 3
 
     assert(caughtError);
 
-    // Test incompatible weight shape
-    auto incompatible = parameters;
+    auto incompatible = parameters;     // Test incompatible weight shape
 
     incompatible["layer0.weight"] =
         Tensor<double>({5, 5});
@@ -186,8 +182,7 @@ void testModelIOErrors(){ ///person 3
 
     assert(caughtError);
 
-    // Test incompatible bias shape
-    incompatible = parameters;
+    incompatible = parameters;     // Test incompatible bias shape
 
     incompatible["layer0.bias"] =
         Tensor<double>({5});
@@ -203,8 +198,7 @@ void testModelIOErrors(){ ///person 3
 
     assert(caughtError);
 
-    // Test nonexistent file
-    caughtError = false;
+    caughtError = false;     // Test nonexistent file
 
     try{
         loadParameters("nonexistent_model.txt");
@@ -215,8 +209,7 @@ void testModelIOErrors(){ ///person 3
 
     assert(caughtError);
 
-    // Create a corrupted model file
-    std::ofstream file("invalid_model.txt");
+    std::ofstream file("invalid_model.txt");     // Create a corrupted model file
 
     file << "1\n";
     file << "layer0.weight\n";
@@ -226,8 +219,7 @@ void testModelIOErrors(){ ///person 3
 
     file.close();
 
-    // Test missing Tensor values
-    caughtError = false;
+    caughtError = false;     // Test missing Tensor values
 
     try{
         loadParameters("invalid_model.txt");
@@ -323,8 +315,8 @@ void testBatchInference(){
     Tensor<double> weights({3072, 5});
     Tensor<double> bias({5});
 
-    // Force the model to always predict class 2
-    bias.at({2}) = 1.0;
+    bias.at({2}) = 1.0;     // Force the model to always predict class 2
+
 
     parameters["layer0.weight"] = weights;
     parameters["layer0.bias"] = bias;
@@ -339,21 +331,19 @@ void testBatchInference(){
     data.labels.at({3, 0}) = 1;
     data.labels.at({4, 0}) = 2;
 
-    // Three correct predictions out of five
     double accuracy = evaluateAccuracy(
-        model, data.images, data.labels, 2);
+        model, data.images, data.labels, 2);     // Three correct predictions out of five
 
     assert(accuracy == 0.6);
 
-    // Test different batch sizes
     assert(evaluateAccuracy(
-        model, data.images, data.labels, 1) == 0.6);
+        model, data.images, data.labels, 1) == 0.6);     // Test different batch sizes
+
 
     assert(evaluateAccuracy(
         model, data.images, data.labels, 5) == 0.6);
 
-    // Test invalid batch size
-    bool caughtError = false;
+    bool caughtError = false;     // Test invalid batch size
 
     try{
         evaluateAccuracy(

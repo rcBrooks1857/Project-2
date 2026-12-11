@@ -1,3 +1,4 @@
+///person 3
 #include "ModelIO.h"
 #include "Linear.h"
 #include <fstream>
@@ -5,75 +6,69 @@
 #include <limits>
 #include <stdexcept>
 
-std::map<std::string, Tensor<double>> collectParameters(
-    const MLP& model){
+std::map<std::string, Tensor<double>> collectParameters(const MLP& model){
 
-        std::map<std::string, Tensor<double>> parameters;
+    std::map<std::string, Tensor<double>> parameters;
 
-        const auto& layers = model.getLayers();
+    const auto& layers = model.getLayers();
 
-        for(std::size_t i =0; i < layers.size(); i++){
+    for(std::size_t i =0; i < layers.size(); i++){
 
-            const Linear* linear = 
-            dynamic_cast<const Linear*>(layers[i].get());
+        const Linear* linear = 
+        dynamic_cast<const Linear*>(layers[i].get());
 
-            if (linear != nullptr){
+        if (linear != nullptr){
 
-                std::string name = "layer" + std::to_string(i);
+            std::string name = "layer" + std::to_string(i);
 
-                parameters[name + ".weight"] = linear->getWeights();
-                parameters[name + ".bias"] = linear->getBias();
-            }
+            parameters[name + ".weight"] = linear->getWeights();
+            parameters[name + ".bias"] = linear->getBias();
         }
-        return parameters;
     }
-void saveParameters(
-    const std::map<std::string, Tensor<double>>& parameters,
-    const std::string& filename){
+    return parameters;
+}
+void saveParameters(const std::map<std::string, Tensor<double>>& parameters,const std::string& filename){
 
-        std::ofstream file(filename);
+    std::ofstream file(filename);
+    if (!file.is_open()){
+        throw std::runtime_error("Unable to open file: " + filename);
+    }
 
-        if (!file.is_open()){
-            throw std::runtime_error("Unable to open file: " + filename);
-        }
-
-        file << std::setprecision(
-            std::numeric_limits<double>::max_digits10);
+    file << std::setprecision(std::numeric_limits<double>::max_digits10);
         
-        file << parameters.size() << "\n";
+    file << parameters.size() << "\n";
 
-        for(const auto& parameter : parameters){
+    for(const auto& parameter : parameters){
 
-            const std::string& name = parameter.first;
-            const Tensor<double>& tensor = parameter.second;
+        const std::string& name = parameter.first;
+        const Tensor<double>& tensor = parameter.second;
             
-            file << name << "\n";
-            file << tensor.ndim() << "\n"; ///save parameter name and dimensions
+        file << name << "\n";
+        file << tensor.ndim() << "\n"; ///save parameter name and dimensions
             
-            for(std::size_t dimension : tensor.shape()){
-                file << dimension << " ";///save tensor shape
-            }
-
-            file << "\n";
-
-            Tensor<double> flattened = tensor;
-            flattened.flatten(); //copy and flatten
-
-            for(std::size_t i = 0; i < flattened.size(); i++){
-                file << flattened.at({i}) << " ";
-            }
-
-            file << "\n";
+        for(std::size_t dimension : tensor.shape()){
+            file << dimension << " ";///save tensor shape
         }
 
-        file.close();
+        file << "\n";
 
-        if(!file){
-            throw std::runtime_error("Error writing file: " + filename);
+        Tensor<double> flattened = tensor;
+        flattened.flatten(); //copy and flatten
+
+        for(std::size_t i = 0; i < flattened.size(); i++){
+            file << flattened.at({i}) << " ";
         }
+
+        file << "\n";
     }
-std::map<std::string, Tensor<double>> loadParameters(
-    const std::string& filename){
+
+    file.close();
+
+    if(!file){
+        throw std::runtime_error("Error writing file: " + filename);
+    }
+}
+std::map<std::string, Tensor<double>> loadParameters(const std::string& filename){
 
     std::ifstream file(filename);
 
