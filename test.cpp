@@ -235,8 +235,11 @@ void testModelIOErrors(){ ///person 3
     std::cout << "Model I/O error tests passed.\n";
 }
 
+//person 2
 void testLayersAndMLP(){
 
+    //test constructors, weight/bias, and forward()
+    //checks for a correct answer to Y=WX+b
     Linear linear(2, 2);
 
     Tensor<double> weights({2, 2});
@@ -263,6 +266,7 @@ void testLayersAndMLP(){
     assert(output.at({0, 0}) == 9);
     assert(output.at({0, 1}) == -9);
 
+    //tests that negatives are set to 0
     ReLU relu;
 
     output = relu.forward(output);
@@ -270,8 +274,9 @@ void testLayersAndMLP(){
     assert(output.at({0, 0}) == 9);
     assert(output.at({0, 1}) == 0);
 
-    MLP model;     // Test a complete MLP
-
+    // Test a complete MLP
+    //passes the output into the next layer
+    MLP model;
 
     model.addLayer(
         std::unique_ptr<Layer>(new Linear(2, 2)));
