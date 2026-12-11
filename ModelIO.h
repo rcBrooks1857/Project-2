@@ -8,28 +8,21 @@
 #include <map>
 #include <string>
 
-//Collect weights&bias from MLP
 
-std::map<std::string, Tensor<double>> collectParameters(
-    const MLP& model);
-
-//save para to a file
-
-void saveParameters(
-    const std::map<std::string, Tensor<double>>& parameters,
-    const std::string& filename);
+std::map<std::string, Tensor<double>> collectParameters(const MLP& model); //Collect weights&bias from MLP
 
 
-//load from that file
 
-std::map<std::string, Tensor<double>> loadParameters(
-    const std::string& filename);
+void saveParameters(const std::map<std::string, Tensor<double>>& parameters,const std::string& filename);//save para to a file
 
 
-//assign the parameter to the MLP
 
-void assignParameters(
-    MLP& model,
-    const std::map<std::string, Tensor<double>>& parameters);
+std::map<std::string, Tensor<double>> loadParameters(const std::string& filename); //load from that file
+
+
+
+
+
+void assignParameters(MLP& model,const std::map<std::string, Tensor<double>>& parameters); //assign the parameter to the MLP
 
 #endif

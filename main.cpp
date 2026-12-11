@@ -19,8 +19,7 @@ int main(){
         const std::size_t N = 100;
         const std::size_t B = 16;
 
-        // Construct the original MLP
-        MLP model;
+        MLP model;         // Construct the original MLP
 
         model.addLayer(
             std::unique_ptr<Layer>(new Linear(3072, 128)));
@@ -35,25 +34,21 @@ int main(){
         std::cout << "Number of images: " << N << "\n";
         std::cout << "Batch size: " << B << "\n";
 
-        // Generate simulated RGB images
-        SimulatedData data = generateSimulatedData(N, 42);
+        SimulatedData data = generateSimulatedData(N, 42);         // Generate simulated RGB images
 
-        // Evaluate original model
         double accuracy = evaluateAccuracy(
-            model, data.images, data.labels, B);
+            model, data.images, data.labels, B);         // Evaluate original model
 
         std::cout << "Original model accuracy: "
                   << accuracy * 100 << "%\n";
 
-        // Save model parameters
-        auto parameters = collectParameters(model);
+        auto parameters = collectParameters(model);         // Save model parameters
 
         saveParameters(parameters, "model.txt");
 
         std::cout << "Model saved successfully.\n";
 
-        // Construct a second MLP
-       MLP loadedModel;
+       MLP loadedModel;         // Construct a second MLP
 
         loadedModel.addLayer(
             std::unique_ptr<Layer>(new Linear(3072, 128)));
@@ -64,16 +59,14 @@ int main(){
         loadedModel.addLayer(
             std::unique_ptr<Layer>(new Linear(128, 5)));
 
-        // Load saved parameters
-        auto loadedParameters = loadParameters("model.txt");
+        auto loadedParameters = loadParameters("model.txt");         // Load saved parameters
 
         assignParameters(loadedModel, loadedParameters);
 
         std::cout << "Model loaded successfully.\n";
 
-        // Evaluate loaded model
         double loadedAccuracy = evaluateAccuracy(
-            loadedModel, data.images, data.labels, B);
+            loadedModel, data.images, data.labels, B);         // Evaluate loaded model
 
         std::cout << "Loaded model accuracy: "
                   << loadedAccuracy * 100 << "%\n";
